@@ -2,7 +2,7 @@ from setuptools import setup, find_packages
 
 setup(
     name="above",
-    version="2.8.1",
+    version="2.9.0",
     url="https://github.com/caster0x00/above",
     author="Mahama Bazarov",
     author_email="mahamabazarov@mailbox.org",
