@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-from scapy.all import sniff, rdpcap, wrpcap, Ether, Dot1Q, IP, VRRP, VRRPv3, STP, IPv6, AH, Dot3, ARP, TCP, UDP, CookedLinux
+from scapy.all import sniff, rdpcap, wrpcap, PcapReader, Ether, Dot1Q, IP, VRRP, VRRPv3, STP, IPv6, AH, Dot3, ARP, TCP, UDP, CookedLinux
 from scapy.contrib.macsec import MACsec, MACsecSCI
 from scapy.contrib.eigrp import EIGRP, EIGRPAuthData
 from scapy.contrib.ospf import OSPF_Hdr
@@ -49,7 +49,7 @@ print(indent + banner)
 print(indent + "Above: Network Security Sniffer")
 print(indent + "Developer: " + Style.RESET_ALL + "Mahama Bazarov (Caster)")
 print(indent + "Contact: " + Style.RESET_ALL + "mahamabazarov@mailbox.org")
-print(indent + "Version: " + Style.RESET_ALL + "2.8.1")
+print(indent + "Version: " + Style.RESET_ALL + "2.9.0")
 print(indent + "Codename: " + Style.RESET_ALL + "Rubens Barrichello")
 print(indent + "Documentation & Usage: " + Style.RESET_ALL + "https://github.com/caster0x00/Above\n")
 
@@ -73,12 +73,18 @@ def get_mac_from_packet(packet, protocol=None):
 
 # Parsing pcaps
 def analyze_pcap(pcap_path):
-    packets = rdpcap(pcap_path)
-    for packet in packets:
-        packet_detection(packet)
+    with PcapReader(pcap_path) as reader:
+        for packet in reader:
+            packet_detection(packet)
 
 # Packet Processing
 def packet_detection(packet):
+    saved = False
+    def save_once():
+        nonlocal saved
+        if capture_packets and not saved:
+            packets.append(packet)
+            saved = True
     if (packet.haslayer(OSPF_Hdr) or packet.haslayer(CDPv2_HDR) or packet.haslayer(MACsec) or packet.haslayer(EAPOL) 
         or packet.haslayer(EIGRP) or packet.haslayer(DTP) or packet.haslayer(STP) or packet.haslayer(LLDPDU) 
         or packet.haslayer(HSRP) or packet.haslayer(VRRP) or packet.haslayer(VRRPv3) or packet.haslayer(ModbusADURequest) 
@@ -88,14 +94,14 @@ def packet_detection(packet):
         or (packet.haslayer(UDP) and packet[UDP].dport in [137, 161, 5353, 5355, 5678, 3222, 546, 547, 1900, 9600])
         or (packet.haslayer(TCP) and packet[TCP].dport == 102)
         or (packet.haslayer(IP) and packet.haslayer(UDP) and packet[IP].dst == "224.0.0.102" and packet[UDP].dport == 1985)):
-        packets.append(packet)
+        save_once()
 
     # MACSec
     if packet.haslayer(MACsec):
         print()
         print(Fore.WHITE + "[*] Detected MACSec")
         print(Fore.YELLOW + "[*] Most likely the infrastructure used is 802.1X-2010, keep in mind")
-        packets.append(packet)
+        save_once()
         try:
             print(Fore.GREEN + "[*] System Identifier: " + Fore.WHITE + packet[0][MACsec][MACsecSCI].system_identifier)
         except:
@@ -114,7 +120,7 @@ def packet_detection(packet):
         print(Fore.GREEN + "[*] Tools: " + Fore.WHITE + "Loki, Scapy, FRRouting")
         print(Fore.GREEN + "[*] OSPF Area ID: " + Fore.WHITE + str(packet[OSPF_Hdr].area))
         print(Fore.GREEN + "[*] OSPF Neighbor IP: " + Fore.WHITE + str(packet[OSPF_Hdr].src))
-        packets.append(packet)
+        save_once()
 
         if packet.haslayer(Ether):
             mac_src = packet[Ether].src
@@ -152,7 +158,7 @@ def packet_detection(packet):
         print(Fore.WHITE + "[+] Detected BGP Packet")
         print(Fore.GREEN + "[+] Attack Impact: " + Fore.YELLOW + "Route Hijacking")
         print(Fore.GREEN + "[*] Tools: " + Fore.WHITE + "Scapy, FRRouting")
-        packets.append(packet)
+        save_once()
 
         bgp_header = packet.getlayer(BGPHeader)
         if bgp_header:
@@ -191,7 +197,7 @@ def packet_detection(packet):
         print(Fore.GREEN + "[*] HSRP Group Number: " + Fore.WHITE + str(packet[HSRP].group))
         print(Fore.GREEN + "[+] HSRP Virtual IP Address: " + Fore.WHITE + str(packet[HSRP].virtualIP))
         print(Fore.GREEN + "[*] HSRP Sender IP: " + Fore.WHITE + str(packet[IP].src))
-        packets.append(packet)
+        save_once()
 
         if packet.haslayer(Ether):
             mac_src = packet[Ether].src
@@ -229,7 +235,7 @@ def packet_detection(packet):
             print(Fore.YELLOW + "[!] HSRPv2 has not yet been implemented in Scapy")
             print(Fore.YELLOW + "[!] Check priority and state manually using Wireshark")
             print(Fore.YELLOW + "[!] If the Active Router priority is less than 255 and you were able to break MD5 authentication, you can do a MITM")
-            packets.append(packet)
+            save_once()
 
             if packet.haslayer(Ether):
                 mac_src = packet[Ether].src
@@ -252,7 +258,7 @@ def packet_detection(packet):
     if packet.haslayer(VRRP):
         print()
         print(Fore.WHITE + "[+] Detected VRRPv2 Packet")
-        packets.append(packet)
+        save_once()
         
         if packet.haslayer(AH):
             print (Fore.YELLOW + "[!] Authentication: AH Header detected, VRRP packet is encrypted")
@@ -306,7 +312,7 @@ def packet_detection(packet):
         print(Fore.GREEN + "[*] Tools: " + Fore.WHITE + "Scapy, Loki")
         print(Fore.GREEN + "[*] VRRPv3 Group Number: " + Fore.WHITE + str(packet[VRRPv3].vrid))
         print(Fore.GREEN + "[*] VRRPv3 Sender IP: " + Fore.WHITE + str(packet[IP].src))
-        packets.append(packet)
+        save_once()
         
         if packet.haslayer(Ether):
             mac_src = packet[Ether].src
@@ -337,7 +343,7 @@ def packet_detection(packet):
             print(Fore.YELLOW + "[!] GLBP has not yet been implemented by Scapy")
             print(Fore.YELLOW + "[!] Check AVG router priority values manually using Wireshark")
             print(Fore.YELLOW + "[!] If the AVG router's priority value is less than 255, you have a chance of launching a MITM attack.")
-            packets.append(packet) 
+            save_once() 
 
             if packet.haslayer(Ether):
                 mac_src = packet[Ether].src
@@ -363,7 +369,7 @@ def packet_detection(packet):
         print(Fore.WHITE + "[+] Detected DTP Frame")
         print(Fore.GREEN + "[*] Attack Impact: " + Fore.YELLOW + "VLAN Segmentation Bypass")
         print(Fore.GREEN + "[*] Tools: " + Fore.WHITE + "Yersinia, Scapy")
-        packets.append(packet)
+        save_once()
 
         if packet.haslayer(Dot3):
             mac_src = packet[Dot3].src
@@ -390,7 +396,7 @@ def packet_detection(packet):
         print(Fore.WHITE + "[+] Detected STP Frame")
         print(Fore.GREEN + "[*] Attack Impact: " + Fore.YELLOW + "Partial MITM")
         print(Fore.GREEN + "[*] Tools: " + Fore.WHITE + "Yersinia, Scapy")
-        packets.append(packet)
+        save_once()
 
         if packet.haslayer(Ether):
             root_switch_mac = str(packet[STP].rootmac)
@@ -431,7 +437,7 @@ def packet_detection(packet):
         print(Fore.GREEN + "[*] Port ID: " + Fore.WHITE + port_id)
         print(Fore.GREEN + "[*] IP Address: " + Fore.WHITE + ip_address)
 
-        packets.append(packet)
+        save_once()
 
         if packet.haslayer(Ether):
             mac_src = packet[Ether].src
@@ -458,7 +464,7 @@ def packet_detection(packet):
         print(Fore.GREEN + "[*] Attack Impact: " + Fore.YELLOW + "Subnets Discovery, Route Injection, Routing Table Overflow")
         print(Fore.GREEN + "[*] Tools: " + Fore.WHITE + "Loki, Scapy, FRRouting")
         print(Fore.GREEN + "[*] AS Number: " + Fore.WHITE + str(packet[EIGRP].asn))
-        packets.append(packet)
+        save_once()
 
         if packet.haslayer(IP):
             print(Fore.GREEN + "[*] EIGRP Neighbor IP: " + Fore.WHITE + str(packet[IP].src))
@@ -500,7 +506,7 @@ def packet_detection(packet):
         print(Fore.WHITE + "[+] Detected LLMNR Packet")
         print(Fore.GREEN + "[*] Attack Impact: " + Fore.YELLOW + "LLMNR Spoofing, Credentials Interception")
         print(Fore.GREEN + "[*] Tools: " + Fore.WHITE + "Responder")
-        packets.append(packet)
+        save_once()
 
         try:
             llmnr_query_name = packet[LLMNRQuery].qd.qname.decode()
@@ -545,7 +551,7 @@ def packet_detection(packet):
         print(Fore.WHITE + "[+] Detected NBT-NS Packet")
         print(Fore.GREEN + "[*] Attack Impact: " + Fore.YELLOW + "NBT-NS Spoofing, Credentials Interception")
         print(Fore.GREEN + "[*] Tools: " + Fore.WHITE + "Responder")
-        packets.append(packet)
+        save_once()
 
         try:
             print(Fore.GREEN + "[*] NBT-NS Question Name: " + Fore.WHITE + str(packet[0]["NBNS registration request"].QUESTION_NAME.decode()))
@@ -584,7 +590,7 @@ def packet_detection(packet):
         print(Fore.GREEN + "[*] Tools: " + Fore.WHITE + "Responder")
         print(Fore.YELLOW + "[*] MDNS Spoofing works specifically against Windows machines")
         print(Fore.YELLOW + "[*] You cannot get NetNTLMv2-SSP from Apple devices")
-        packets.append(packet)
+        save_once()
 
         if packet.haslayer(IP):
             ip_src = packet[IP].src
@@ -612,7 +618,7 @@ def packet_detection(packet):
     if packet.haslayer(EAPOL):
         print()
         print(Fore.WHITE + "[+] Detected EAPOL")
-        packets.append(packet)
+        save_once()
         if packet[EAPOL].version == 3:
             print (Fore.YELLOW + "[*] 802.1X Version: 2010")     
         elif packet[EAPOL].version == 2:
@@ -624,7 +630,7 @@ def packet_detection(packet):
       
     # DHCP Discover
     if packet.haslayer(UDP) and packet[UDP].dport == 67 and packet.haslayer(DHCP):
-        packets.append(packet)
+        save_once()
         dhcp_options = packet[DHCP].options
         for option in dhcp_options:
             if option[0] == 'message-type' and option[1] == 1: 
@@ -657,7 +663,7 @@ def packet_detection(packet):
             0x11: "Membership Query", 0x12: "Version 1 - Membership Report",
             0x16: "Version 2 - Membership Report", 0x17: "Leave Group", 0x22: "Version 3 - Membership Report"
         }
-        packets.append(packet)
+        save_once()
         igmp_type_description = igmp_types.get(igmp_type, "Unknown IGMP Type")
         print()
         print(Fore.WHITE + f"[+] Detected IGMP Packet: {igmp_type_description}")
@@ -680,7 +686,7 @@ def packet_detection(packet):
         print(Fore.YELLOW + "[*] ICMPv6 RS messages are used by devices to locate routers")
         print(Fore.GREEN + "[*] IPv6 Source Address: " + Fore.WHITE + str(packet[IPv6].src))
         print(Fore.GREEN + "[*] Target of Solicitation: " + Fore.WHITE + "All Routers Multicast Address (typically ff02::2)")
-        packets.append(packet)
+        save_once()
     
     # LLDP
     if packet.haslayer(LLDPDU):
@@ -688,7 +694,7 @@ def packet_detection(packet):
         print(Fore.WHITE + "[+] Detected LLDP Frame")
         print(Fore.GREEN + "[*] Attack Impact: " + Fore.YELLOW + "Information Gathering")
         print(Fore.GREEN + "[*] Tools: " + Fore.WHITE + "Wireshark")
-        packets.append(packet)
+        save_once()
 
         hostname = packet[LLDPDUSystemName].system_name.decode() if packet.haslayer(LLDPDUSystemName) and isinstance(packet[LLDPDUSystemName].system_name, bytes) else packet[LLDPDUSystemName].system_name if packet.haslayer(LLDPDUSystemName) else "Not Found"
         os_version = packet[LLDPDUSystemDescription].description.decode() if packet.haslayer(LLDPDUSystemDescription) and isinstance(packet[LLDPDUSystemDescription].description, bytes) else packet[LLDPDUSystemDescription].description if packet.haslayer(LLDPDUSystemDescription) else "Not Found"
@@ -728,7 +734,7 @@ def packet_detection(packet):
         print(Fore.WHITE + "[*] MikroTik device may have been detected")
         print(Fore.GREEN + "[*] Attack Impact: " + Fore.YELLOW + "Information Gathering")
         print(Fore.GREEN + "[*] Tools: " + Fore.WHITE + "Wireshark")
-        packets.append(packet)
+        save_once()
 
         if packet.haslayer(IP):
             Sender_ip = str(packet[IP].src)
@@ -764,7 +770,7 @@ def packet_detection(packet):
         print(Fore.WHITE + "[+] Detected DHCPv6 Solicit Packet. It seems that someone is trying to obtain an address via DHCPv6.")
         print(Fore.GREEN + "[*] Attack Impact: " + Fore.YELLOW + "DHCPv6 Spoofing, DNS Spoofing with mitm6")
         print(Fore.GREEN + "[*] Tools: " + Fore.WHITE + "mitm6")
-        packets.append(packet)
+        save_once()
         
         if packet.haslayer(Ether):
             mac_src = packet[Ether].src
@@ -794,7 +800,7 @@ def packet_detection(packet):
         print(Fore.GREEN + "[*] Attack Impact: " + Fore.YELLOW + "Potential for UPnP Device Exploitation, MITM")
         print(Fore.GREEN + "[*] Tools: " + Fore.WHITE + "evil-ssdp")
         print(Fore.YELLOW + "[*] Not every SSDP packet tells you that an attack is possible")
-        packets.append(packet)
+        save_once()
 
         if packet.haslayer(IP):
             print(Fore.GREEN + "[*] SSDP Source IP: " + Fore.WHITE + str(packet[IP].src))
@@ -826,7 +832,7 @@ def packet_detection(packet):
         print(Fore.GREEN + "[*] Transaction ID: " + Fore.WHITE + str(packet[ModbusADURequest].transId))
         print(Fore.GREEN + "[*] Protocol ID: " + Fore.WHITE + str(packet[ModbusADURequest].protoId))
         print(Fore.GREEN + "[*] Unit ID: " + Fore.WHITE + str(packet[ModbusADURequest].unitId))
-        packets.append(packet)
+        save_once()
     
         if packet.haslayer(Ether):
             mac_src = packet[Ether].src
@@ -853,7 +859,7 @@ def packet_detection(packet):
         print(Fore.GREEN + "[*] Transaction ID: " + Fore.WHITE + str(packet[ModbusADUResponse].transId))
         print(Fore.GREEN + "[*] Protocol ID: " + Fore.WHITE + str(packet[ModbusADUResponse].protoId))
         print(Fore.GREEN + "[*] Unit ID: " + Fore.WHITE + str(packet[ModbusADUResponse].unitId))
-        packets.append(packet)
+        save_once()
 
         if packet.haslayer(Ether):
             mac_src = packet[Ether].src
@@ -878,7 +884,7 @@ def packet_detection(packet):
         print()
         print(Fore.WHITE + "[+] Possible OMRON packet detection")
         print(Fore.YELLOW + "[!] SCADA device may have been detected")
-        packets.append(packet)
+        save_once()
         if packet.haslayer(Ether):
             mac_src = packet[Ether].src
             mac_dst = packet[Ether].dst
@@ -902,7 +908,7 @@ def packet_detection(packet):
         print()
         print(Fore.WHITE + "[+] Possible S7COMM packet detection")
         print(Fore.YELLOW + "[!] SCADA device may have been detected")
-        packets.append(packet)
+        save_once()
         if packet.haslayer(Ether):
             mac_src = packet[Ether].src
             mac_dst = packet[Ether].dst
@@ -925,7 +931,7 @@ def packet_detection(packet):
     if packet.haslayer(TacacsHeader):
         print()
         print(Fore.WHITE + "[+] Detected TACACS Packet")
-        packets.append(packet)
+        save_once()
         header = packet[TacacsHeader]
         print(Fore.GREEN + "[*] Tools: " + Fore.WHITE + "Loki")
         print(Fore.YELLOW + "[!] To capture TACACS+ traffic and brute force the key, you need MITM")
@@ -959,7 +965,7 @@ def packet_detection(packet):
         print(Fore.WHITE + "[+] Detected SNMP Packet")
         print(Fore.GREEN + "[*] Attack Impact: " + Fore.YELLOW + "Information Gathering")
         print(Fore.GREEN + "[*] Tools: " + Fore.WHITE + "onesixtyone, snmpwalk, snmp_enum (Metasploit)")
-        packets.append(packet)
+        save_once()
 
         if packet.haslayer(IP):
             ip_src = packet[IP].src
@@ -981,6 +987,7 @@ def packet_detection(packet):
 
 # list for packets processing
 packets = []
+capture_packets = False
 
 # Passive ARP #
 arp_table = defaultdict(lambda: {"mac": "", "type": ""})
@@ -1077,9 +1084,9 @@ def display_vlan_table():
 
 # Parse VLAN ID from pcaps
 def analyze_pcap_for_vlan(pcap_path):
-    packets = rdpcap(pcap_path)
-    for packet in packets:
-        search_vlan(packet)
+    with PcapReader(pcap_path) as reader:
+        for packet in reader:
+            search_vlan(packet)
     display_vlan_table() 
 
 def main():
@@ -1090,7 +1097,38 @@ def main():
     parser.add_argument('--input', type=str, help='File name of the traffic dump')
     parser.add_argument('--passive-arp', action='store_true', help='Passive ARP (Host Discovery)')
     parser.add_argument('--search-vlan', action='store_true', help='VLAN Search')
+    parser.add_argument('--report', help='Write a passive analysis report (JSON or CSV)')
+    parser.add_argument('--format', choices=['json', 'csv'], default='json', help='Report format (default: json)')
+    parser.add_argument('--protocol', action='append', help='Only include packets containing this protocol; repeatable')
+    parser.add_argument('--address', help='Only include packets involving this IP or MAC')
+    parser.add_argument('--vlan', type=int, choices=range(0, 4096), metavar='0-4095', help='Only include this VLAN')
+    parser.add_argument('--severity', choices=['low', 'medium', 'high'], help='Only include findings of this severity')
+    parser.add_argument('--allowlist', action='append', default=[], help='Suppress alerts for this IP or MAC; repeatable')
     args = parser.parse_args()
+    global capture_packets
+    capture_packets = bool(args.output)
+
+    if args.report:
+        from above.analysis import Analyzer, write_report
+        if bool(args.input) == bool(args.interface):
+            parser.error('--report requires exactly one of --input or --interface')
+        if args.passive_arp or args.search_vlan or args.output:
+            parser.error('--report cannot be combined with --passive-arp, --search-vlan, or --output')
+        analyzer = Analyzer(args.protocol, args.address, args.vlan, args.severity, args.allowlist)
+        try:
+            if args.input:
+                with PcapReader(args.input) as reader:
+                    for packet in reader:
+                        analyzer.observe(packet)
+            else:
+                sniff(iface=args.interface, timeout=args.timer, prn=analyzer.observe, store=False)
+            report = analyzer.report()
+            write_report(report, args.report, args.format)
+            print(f"Analyzed {report['packets']} packets; {len(report['devices'])} devices and {len(report['findings'])} observations. Report: {args.report}")
+        except (OSError, ValueError) as exc:
+            print(f'Analysis failed: {exc}', file=sys.stderr)
+            return 1
+        return 0
 
     def signal_handler(sig, frame):
         print("\n[!] CTRL+C pressed. Exiting...")
@@ -1144,4 +1182,4 @@ def main():
                 print(Fore.RED + f"Error saving packets to {args.output}: {e}")
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
