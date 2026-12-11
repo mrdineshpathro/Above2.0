@@ -4,13 +4,12 @@ from __future__ import annotations
 
 import asyncio
 import json
-import os
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Optional
 
-from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect, Form
-from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
@@ -347,7 +346,7 @@ def create_app(config: Optional[AboveConfig] = None, *, demo: bool = False, pcap
                 report = get_report_data()
                 payload = {
                     "type": "stats",
-                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                    "timestamp": datetime.now(UTC).isoformat(),
                     "summary": _summary_cards(report),
                     "protocols": report.get("protocols", {}),
                     "recent_findings": (report.get("findings", []) or [])[-10:],
@@ -384,8 +383,8 @@ def _summary_cards(report: dict[str, Any]) -> dict[str, Any]:
         "high": sev.get("high", 0),
         "medium": sev.get("medium", 0),
         "low": sev.get("low", 0),
-        "vlans": len((report.get("vlans") or {})),
-        "protocols": len((report.get("protocols") or {})),
+        "vlans": len(report.get("vlans") or {}),
+        "protocols": len(report.get("protocols") or {}),
         "bytes": (report.get("stats") or {}).get("total_bytes", 0),
         "status": (report.get("session") or {}).get("status", "unknown"),
     }

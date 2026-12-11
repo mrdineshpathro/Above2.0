@@ -18,7 +18,7 @@ class BaselineStore:
     expected_vlans: set[int] = field(default_factory=set)
 
     @classmethod
-    def from_config(cls, config: object) -> "BaselineStore":
+    def from_config(cls, config: object) -> BaselineStore:
         trusted = getattr(config, "trusted", None)
         if trusted is None:
             return cls()

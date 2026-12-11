@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import html
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -27,7 +27,7 @@ def write_html_report(report: dict[str, Any], path: str | Path) -> None:
     findings = report.get("findings", [])
     protocols = report.get("protocols", {})
     vlans = report.get("vlans", {})
-    generated_at = report.get("generated_at") or datetime.now(timezone.utc).isoformat()
+    generated_at = report.get("generated_at") or datetime.now(UTC).isoformat()
     version = report.get("above_version", "3.0.0")
 
     sev_counts = {"critical": 0, "high": 0, "medium": 0, "low": 0}
@@ -128,7 +128,8 @@ def write_html_report(report: dict[str, Any], path: str | Path) -> None:
         </section>
         """
 
-    html_doc = f"""<!doctype html>
+    html_doc = (
+        f"""<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -319,4 +320,5 @@ def write_html_report(report: dict[str, Any], path: str | Path) -> None:
 </body>
 </html>
 """
+    )
     p.write_text(html_doc, encoding="utf-8")

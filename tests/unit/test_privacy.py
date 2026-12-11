@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from above.privacy.redaction import redact_sensitive_text, redact_dict
 from above.privacy.anonymization import anonymize_ip, anonymize_mac, anonymize_report
+from above.privacy.redaction import redact_dict, redact_sensitive_text
 from above.reporting.csv_report import _safe_cell
 
 

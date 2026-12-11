@@ -2,10 +2,9 @@
 
 from __future__ import annotations
 
-import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 from above.core.logger import get_logger
 from above.reporting.csv_report import write_csv_report
@@ -119,5 +118,5 @@ def anonymize_report(report: dict[str, Any]) -> dict[str, Any]:
 
     anonymized = walk(data)
     anonymized["anonymized"] = True
-    anonymized["anonymized_at"] = datetime.now(timezone.utc).isoformat()
+    anonymized["anonymized_at"] = datetime.now(UTC).isoformat()
     return anonymized

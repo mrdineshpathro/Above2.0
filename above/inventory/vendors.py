@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import csv
 import json
-from functools import lru_cache
 from pathlib import Path
 from typing import Optional
 
@@ -88,7 +87,6 @@ class VendorLookup:
             logger.info("Loaded %s vendor overrides from %s", count, p)
         return count
 
-    @lru_cache(maxsize=8192)
     def lookup(self, mac: str) -> str:
         """Return vendor name for a MAC address (or 'Unknown')."""
         prefix = _oui_prefix(mac)
@@ -98,6 +96,24 @@ class VendorLookup:
             return self._overrides[prefix]
         self._ensure_bundled()
         return self._bundled.get(prefix, "Unknown")
+
+    def lookup_cached(self, mac: str) -> str:
+        """Cached lookup wrapper (safe for repeated inventory use)."""
+        # Simple bounded cache per instance.
+        cache = getattr(self, "_lookup_cache", None)
+        if cache is None:
+            cache = {}
+            self._lookup_cache = cache  # type: ignore[attr-defined]
+        key = _oui_prefix(mac)
+        if key in cache:
+            return cache[key]
+        value = self.lookup(mac)
+        if len(cache) >= 8192:
+            # drop oldest-ish entries (arbitrary) to bound memory
+            for k in list(cache.keys())[:1024]:
+                cache.pop(k, None)
+        cache[key] = value
+        return value
 
     def lookup_optional(self, mac: str) -> Optional[str]:
         vendor = self.lookup(mac)

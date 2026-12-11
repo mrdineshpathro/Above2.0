@@ -1,6 +1,8 @@
-import json
 import csv
-from scapy.all import ARP, Ether, IP, UDP, BOOTP, DHCP, Dot1Q, wrpcap
+import json
+
+from scapy.all import ARP, BOOTP, DHCP, IP, UDP, Dot1Q, Ether, wrpcap
+
 from above.analysis import Analyzer, write_report
 
 
@@ -47,7 +49,8 @@ def test_multiple_dhcp_servers():
 
 
 def test_cli_streaming_pcap(tmp_path):
-    import subprocess, sys
+    import subprocess
+    import sys
     capture, report = tmp_path/'capture.pcap', tmp_path/'report.json'
     wrpcap(str(capture), [arp('192.0.2.1', '00:11:22:33:44:55')])
     result = subprocess.run([sys.executable, '-m', 'above.above', '--input', str(capture), '--report', str(report)], capture_output=True, text=True)

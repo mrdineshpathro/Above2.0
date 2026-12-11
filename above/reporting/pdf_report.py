@@ -2,27 +2,25 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import cm
 from reportlab.platypus import (
+    KeepTogether,
+    ListFlowable,
+    ListItem,
     Paragraph,
     SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    KeepTogether,
-    ListFlowable,
-    ListItem,
 )
-from reportlab.platypus import PageBreak
-from reportlab.lib.enums import TA_CENTER
-
 
 SEVERITY_COLORS = {
     "critical": colors.HexColor("#d6455d"),
@@ -79,7 +77,7 @@ def write_pdf_report(report: dict[str, Any], path: str | Path) -> None:
     devices = report.get("devices", [])
     protocols = report.get("protocols", {})
     vlans = report.get("vlans", {})
-    generated_at = report.get("generated_at") or datetime.now(timezone.utc).isoformat()
+    generated_at = report.get("generated_at") or datetime.now(UTC).isoformat()
 
     sev_counts = {"critical": 0, "high": 0, "medium": 0, "low": 0}
     for f in findings:

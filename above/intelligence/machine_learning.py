@@ -6,7 +6,7 @@ This is an assistive signal only, not proof of malicious activity.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any, Optional
 
 from above.core.logger import get_logger

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from collections import Counter
-from dataclasses import dataclass, field
 from typing import Any, Optional
 
 from above.core.events import DeviceRecord, PacketMeta
@@ -22,7 +21,7 @@ def _is_real_mac(mac: Optional[str]) -> bool:
 def _is_real_ip(ip: Optional[str]) -> bool:
     if not ip:
         return False
-    return ip not in {"0.0.0.0", "::", "255.255.255.255"}
+    return ip not in {"0.0.0.0", "::", "255.255.255.255"}  # nosec B104 - IP comparison, not socket bind
 
 
 def classify_device(protocols: set[str], info_samples: list[dict[str, Any]]) -> tuple[str, str, list[str]]:

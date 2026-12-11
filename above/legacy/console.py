@@ -13,7 +13,7 @@ from collections import defaultdict
 from datetime import datetime
 from typing import Optional
 
-from colorama import Fore, Style, init
+from colorama import Fore, init
 
 from above.core.capture import iter_pcap_packets, sniff_live
 from above.core.logger import get_logger
@@ -43,7 +43,7 @@ def _vendor_for_mac(mac: str) -> str:
 
 def _mac_from_packet(packet, protocol=None):  # noqa: ANN001
     try:
-        from scapy.layers.l2 import Ether, Dot3, CookedLinux, STP
+        from scapy.layers.l2 import STP, CookedLinux, Dot3, Ether
     except Exception:
         return "Unknown"
     try:

@@ -2,14 +2,11 @@
 
 from __future__ import annotations
 
-import json
-from datetime import datetime, timezone
-from pathlib import Path
+from datetime import UTC, datetime
 from typing import Any, Optional
 
 from rich.panel import Panel
 from rich.table import Table
-from rich.text import Text
 
 from above import __version__
 from above.core.logger import get_logger
@@ -19,7 +16,7 @@ logger = get_logger("dashboard.terminal")
 
 def _demo_report() -> dict[str, Any]:
     """Synthetic demo data for the dashboard."""
-    now = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(UTC).isoformat()
     return {
         "schema_version": 2,
         "above_version": __version__,
@@ -145,16 +142,14 @@ def run_terminal_dashboard(config: Any = None, *, demo: bool = False, pcap_path:
     try:
         from textual.app import App, ComposeResult
         from textual.binding import Binding
-        from textual.containers import Container, Horizontal, Vertical, VerticalScroll
+        from textual.containers import VerticalScroll
         from textual.widgets import (
-            Header,
-            Footer,
-            Static,
             DataTable,
+            Footer,
+            Header,
+            Static,
             TabbedContent,
             TabPane,
-            Label,
-            Markdown,
         )
     except Exception as exc:
         # Fallback to a simple Rich-rendered dashboard when Textual isn't usable.

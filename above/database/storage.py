@@ -2,30 +2,26 @@
 
 from __future__ import annotations
 
-import json
 import shutil
 import sqlite3
 import threading
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, Optional
 
 from sqlalchemy import create_engine, event, func, select, text
 from sqlalchemy.orm import Session, sessionmaker
 
-from above.core.events import DeviceRecord, Finding, SessionSummary, utc_now_iso
+from above.core.events import DeviceRecord, Finding, SessionSummary
 from above.core.logger import get_logger
 from above.database.models import (
     AiAnalysisRow,
     AppSettingRow,
     AuditLogRow,
     Base,
-    BaselineRow,
-    DetectionRuleRow,
     DeviceAddressRow,
     DeviceHistoryRow,
     DeviceRow,
-    FindingEvidenceRow,
     FindingRow,
     NotificationHistoryRow,
     ProtocolStatRow,
@@ -35,7 +31,6 @@ from above.database.models import (
     TopologyRelationshipRow,
     TrafficStatRow,
     TrustedDeviceRow,
-    VlanRow,
 )
 
 logger = get_logger("database.storage")
@@ -45,7 +40,7 @@ SCHEMA_NAME = "initial_above3_schema"
 
 
 def _utcnow_iso() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 class Database:
@@ -699,7 +694,7 @@ class Database:
     def backup(self, backup_dir: str | Path) -> Path:
         backup_path = Path(backup_dir)
         backup_path.mkdir(parents=True, exist_ok=True)
-        ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        ts = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
         dest = backup_path / f"above-backup-{ts}.db"
         with self._lock:
             # Use SQLite online backup API.
@@ -727,31 +722,31 @@ class Database:
             # Caller should create a new Database instance after restore.
 
     def cleanup(self, *, retention_days: int = 30, max_findings: int = 50000, max_events: int = 500000, vacuum: bool = True) -> dict[str, int]:
-        cutoff = datetime.now(timezone.utc) - timedelta(days=retention_days)
+        cutoff = datetime.now(UTC) - timedelta(days=retention_days)
         cutoff_iso = cutoff.isoformat()
         deleted: dict[str, int] = {}
         with self._lock, self.SessionLocal() as session:
             # Old sessions (and cascade will handle children where configured).
             old_sessions = session.execute(select(SessionRow).where(SessionRow.started_at < cutoff_iso)).scalars().all()
-            for row in old_sessions:
-                session.delete(row)
+            for srow in old_sessions:
+                session.delete(srow)
             deleted["sessions"] = len(old_sessions)
 
             # Old findings
             old_findings = session.execute(select(FindingRow).where(FindingRow.last_seen < cutoff_iso)).scalars().all()
-            for row in old_findings:
-                session.delete(row)
+            for frow in old_findings:
+                session.delete(frow)
             deleted["findings"] = len(old_findings)
 
             # Old audit logs / notifications
             old_notifs = session.execute(select(NotificationHistoryRow).where(NotificationHistoryRow.created_at < cutoff_iso)).scalars().all()
-            for row in old_notifs:
-                session.delete(row)
+            for nrow in old_notifs:
+                session.delete(nrow)
             deleted["notifications"] = len(old_notifs)
 
             old_audit = session.execute(select(AuditLogRow).where(AuditLogRow.created_at < cutoff_iso)).scalars().all()
-            for row in old_audit:
-                session.delete(row)
+            for arow in old_audit:
+                session.delete(arow)
             deleted["audit_logs"] = len(old_audit)
 
             session.commit()

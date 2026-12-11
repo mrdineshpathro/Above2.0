@@ -2,8 +2,12 @@ from __future__ import annotations
 
 from above.core.config import AboveConfig
 from above.intelligence.ollama_client import OllamaClient
-from above.intelligence.prompt_security import sanitize_untrusted_text, build_safe_prompt
-from above.intelligence.risk_assistant import answer_report_question_local, classify_risk_local, assess_false_positive_local
+from above.intelligence.prompt_security import build_safe_prompt, sanitize_untrusted_text
+from above.intelligence.risk_assistant import (
+    answer_report_question_local,
+    assess_false_positive_local,
+    classify_risk_local,
+)
 
 
 def test_ollama_status_graceful_when_unreachable():

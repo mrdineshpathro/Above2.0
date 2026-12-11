@@ -6,18 +6,16 @@ the richer v3 processing/detection engine internally.
 
 from __future__ import annotations
 
-from collections import Counter
-from datetime import datetime, timezone
 import csv
 import json
+from collections import Counter
+from datetime import UTC, datetime
 from typing import Any, Optional
 
-from scapy.all import ARP, BOOTP, DHCP, Dot1Q, Ether, IP, IPv6, TCP, UDP
-from scapy.layers.inet6 import ICMPv6ND_RA
+from scapy.all import ARP, DHCP, IP, TCP, UDP, Dot1Q, Ether, IPv6  # type: ignore[attr-defined]
+from scapy.contrib.cdp import CDPMsgDeviceID, CDPv2_HDR
 from scapy.contrib.lldp import LLDPDU, LLDPDUSystemName
-from scapy.contrib.cdp import CDPv2_HDR, CDPMsgDeviceID
 
-from above.above_oui_dict import above_oui
 from above.core.processor import PacketProcessor
 from above.detection.engine import DetectionEngine
 from above.detection.rules import get_default_rule_definitions
@@ -26,7 +24,7 @@ from above.inventory.vendors import VendorLookup
 
 
 def timestamp(packet: Any) -> str:
-    return datetime.fromtimestamp(float(packet.time), timezone.utc).isoformat()
+    return datetime.fromtimestamp(float(packet.time), UTC).isoformat()
 
 
 def _normalize_mac(mac: str) -> str:
@@ -51,7 +49,7 @@ class Analyzer:
         self.address = address.lower() if address else None
         self.vlan = vlan
         self.severity = severity
-        self.allowlist = set((allowlist or []))
+        self.allowlist = set(allowlist or [])
         self.allowlist_lower = {x.lower() for x in self.allowlist}
         self.devices: dict[str, dict[str, Any]] = {}
         self.counts: Counter[str] = Counter()
@@ -170,7 +168,7 @@ class Analyzer:
                     name = raw.decode("utf-8", errors="replace") if isinstance(raw, bytes) else str(raw)
                     if name and name not in device["names"]:
                         device["names"].append(name)
-            if src_ip and src_ip not in ("0.0.0.0", "::") and src_ip not in device["ips"]:
+            if src_ip and src_ip not in ("0.0.0.0", "::") and src_ip not in device["ips"]:  # nosec B104 - IP comparison, not socket bind
                 device["ips"].append(src_ip)
 
         # Use v3 detection engine for findings (richer, segment-aware), but adapt to v2 shape.
