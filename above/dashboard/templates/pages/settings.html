@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel">
+  <div class="panel-header"><h2>Configuration (Redacted)</h2></div>
+  <pre class="code-block">{{ config_data | tojson(indent=2) }}</pre>
+</div>
+{% endblock %}

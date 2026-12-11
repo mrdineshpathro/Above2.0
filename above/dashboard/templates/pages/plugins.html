@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel">
+  <div class="panel-header"><h2>Plugins</h2><span class="muted">Trusted local plugins (disabled by default)</span></div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Name</th><th>Version</th><th>Type</th><th>Enabled</th><th>Description</th><th>Path</th></tr></thead>
+      <tbody>
+      {% for p in plugins %}
+        <tr>
+          <td>{{ p.name }}</td>
+          <td>{{ p.version }}</td>
+          <td>{{ p.type }}</td>
+          <td>{{ 'yes' if p.enabled else 'no' }}</td>
+          <td>{{ p.description }}</td>
+          <td class="muted small">{{ p.path }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="muted">No plugins discovered.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

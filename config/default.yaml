@@ -1,0 +1,104 @@
+version: 3.0.0
+profile: default
+data_dir: /home/user/.above
+capture:
+  interface: null
+  interfaces: []
+  bpf_filter: null
+  promiscuous: true
+  store_raw_packets: false
+  max_packets: null
+  max_seconds: null
+  pcap_dir: pcaps
+  stream_mode: true
+analysis:
+  max_evidence_items: 200
+  max_packet_samples: 0
+  track_payload_entropy: false
+  dns_max_query_length: 120
+database:
+  path: above.db
+  echo: false
+  backup_dir: backups
+  retention_days: 30
+  max_findings: 50000
+  max_events: 500000
+  vacuum_on_cleanup: true
+dashboard:
+  host: 127.0.0.1
+  port: 8080
+  auth_enabled: false
+  username: null
+  password_hash: null
+  secret_key: null
+  allow_remote: false
+  refresh_seconds: 2
+  cors_origins: []
+ai:
+  enabled: false
+  provider: ollama
+  endpoint: http://127.0.0.1:11434
+  model: llama3.2
+  timeout_seconds: 30
+  context_size: 4096
+  temperature: 0.1
+  max_prompt_chars: 12000
+  allow_network_model_pull: false
+ml:
+  enabled: false
+  contamination: 0.05
+  min_samples: 30
+  random_state: 42
+alerts:
+  enabled: false
+  rate_limit_per_minute: 30
+  dedupe_window_seconds: 120
+  telegram:
+    enabled: false
+    bot_token: null
+    chat_id: null
+    min_severity: medium
+    cooldown_seconds: 60
+  discord:
+    enabled: false
+    webhook_url: null
+    min_severity: medium
+    cooldown_seconds: 60
+  email:
+    enabled: false
+    smtp_host: null
+    smtp_port: 587
+    username: null
+    password: null
+    use_tls: true
+    from_address: null
+    to_addresses: []
+    min_severity: high
+    cooldown_seconds: 300
+privacy:
+  redact_sensitive_fields: true
+  anonymize_reports: false
+  store_raw_packets: false
+  hash_identifiers: false
+  retention_days: 30
+reporting:
+  output_dir: reports
+  default_format: json
+  include_ai_summary: false
+  anonymize: false
+plugins:
+  enabled: false
+  plugin_dir: plugins
+  allowlist: []
+logging:
+  level: INFO
+  file: null
+  quiet_console: false
+trusted:
+  macs: []
+  ips: []
+  dhcp_servers: []
+  dns_servers: []
+  gateways: []
+  ipv6_routers: []
+rules_dir: rules

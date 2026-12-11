@@ -1,0 +1,14 @@
+profile: soc
+alerts:
+  enabled: false
+  rate_limit_per_minute: 60
+  dedupe_window_seconds: 120
+logging:
+  level: INFO
+database:
+  retention_days: 90
+reporting:
+  default_format: html
+privacy:
+  redact_sensitive_fields: true
+  anonymize_reports: false

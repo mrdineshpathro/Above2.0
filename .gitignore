@@ -1,7 +1,71 @@
-.venv/
+# Python
 __pycache__/
-.pytest_cache/
 *.py[cod]
-*.egg-info/
+*$py.class
+*.so
+.Python
 build/
+develop-eggs/
 dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Testing / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.coverage.*
+coverage.xml
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+
+# ABOVE runtime data (local)
+.above/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+reports/
+pcaps/
+backups/
+above.log
+*.pcap
+*.pcapng
+
+# Env / secrets
+.env
+.env.local
+.env.*.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Runtime artifacts
+above_discovered_vlan.txt

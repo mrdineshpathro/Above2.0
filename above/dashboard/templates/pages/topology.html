@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel">
+  <div class="panel-header">
+    <h2>Observed Network Topology</h2>
+    <span class="muted">Evidence-based relationships from passive observations. Inferred links are labeled.</span>
+  </div>
+  <div id="topologyGraph" class="topology-graph"></div>
+  <p class="muted small">Graph shows observed device/VLAN/IP relationships. It does not claim a complete physical topology.</p>
+</div>
+
+<div class="panel">
+  <div class="panel-header"><h2>Relationships</h2></div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Source</th><th>Target</th><th>Type</th><th>Protocol</th><th>Confidence</th></tr></thead>
+      <tbody>
+        {% for r in relationships %}
+        <tr>
+          <td>{{ r.source }}</td>
+          <td>{{ r.target }}</td>
+          <td>{{ r.type }}</td>
+          <td>{{ r.protocol }}</td>
+          <td>{{ r.confidence }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="muted">No topology relationships available.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const relationships = {{ relationships | tojson }};
+  renderTopology('topologyGraph', relationships || []);
+</script>
+{% endblock %}

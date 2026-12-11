@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="grid-2">
+  <div class="panel">
+    <div class="panel-header"><h2>AI Status (Ollama)</h2></div>
+    <div class="kv-grid">
+      <div class="kv"><div class="k">Enabled</div><div class="v">{{ 'yes' if ai_enabled else 'no' }}</div></div>
+      <div class="kv"><div class="k">Endpoint</div><div class="v">{{ ai_endpoint }}</div></div>
+      <div class="kv"><div class="k">Configured model</div><div class="v">{{ ai_model }}</div></div>
+      <div class="kv"><div class="k">Reachable</div><div class="v">{{ 'yes' if ai_status.reachable else 'no' }}</div></div>
+      <div class="kv"><div class="k">Error</div><div class="v">{{ ai_status.error or '' }}</div></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-header"><h2>Available Models</h2></div>
+    {% if ai_status.models %}
+      <ul class="simple-list">
+      {% for m in ai_status.models %}
+        <li>{{ m }}</li>
+      {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">No models detected (Ollama may be offline or not installed).</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-header"><h2>Report Summary</h2></div>
+  <p class="muted">Generates a defensive summary from the currently loaded report/session using local Ollama. Network-derived fields are sanitized before prompting.</p>
+  <button class="btn" onclick="runAiSummary()">Generate Summary</button>
+  <pre id="aiSummaryOutput" class="code-block">No summary yet.</pre>
+</div>
+
+<div class="panel">
+  <div class="panel-header"><h2>Safety Notes</h2></div>
+  <ul class="simple-list">
+    <li>AI analyzes sanitized metadata/findings only.</li>
+    <li>Network-derived strings are treated as untrusted data (prompt-injection filtered).</li>
+    <li>No shell commands or network actions are executed by AI.</li>
+    <li>The application works without AI.</li>
+  </ul>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function runAiSummary() {
+  const out = document.getElementById('aiSummaryOutput');
+  out.textContent = 'Generating summary...';
+  try {
+    const res = await fetch('/api/ai/summarize', {method: 'POST'});
+    const data = await res.json();
+    if (data.ok) out.textContent = data.summary;
+    else out.textContent = 'Error: ' + (data.error || 'Unknown error');
+  } catch (e) {
+    out.textContent = 'Error: ' + e;
+  }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,11 @@
+profile: ot
+alerts:
+  enabled: false
+database:
+  retention_days: 180
+privacy:
+  redact_sensitive_fields: true
+  store_raw_packets: false
+analysis:
+  dns_max_query_length: 150
+rules_dir: rules

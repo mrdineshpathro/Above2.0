@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="grid-2">
+  <div class="panel">
+    <div class="panel-header"><h2>Protocol Distribution</h2></div>
+    <canvas id="protocolChart" height="260"></canvas>
+  </div>
+  <div class="panel">
+    <div class="panel-header"><h2>Protocol Table</h2></div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Protocol</th><th>Packets</th></tr></thead>
+        <tbody>
+        {% for proto, count in protocols.items()|sort(attribute='1', reverse=True) %}
+          <tr><td>{{ proto }}</td><td>{{ count }}</td></tr>
+        {% else %}
+          <tr><td colspan="2" class="muted">No protocol data.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-header"><h2>VLAN Distribution</h2></div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>VLAN</th><th>Packets</th></tr></thead>
+      <tbody>
+      {% for vlan, count in vlans.items() %}
+        <tr><td>{{ vlan }}</td><td>{{ count }}</td></tr>
+      {% else %}
+        <tr><td colspan="2" class="muted">No VLAN tags observed.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const protocols = {{ protocols | tojson }};
+  renderProtocolChart('protocolChart', protocols || {});
+</script>
+{% endblock %}

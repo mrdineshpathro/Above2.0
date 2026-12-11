@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel">
+  <div class="panel-header">
+    <h2>Notification History</h2>
+    <button class="btn btn-small" onclick="testAlerts()">Send Test</button>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Time</th><th>Channel</th><th>Severity</th><th>Status</th><th>Title</th><th>Error</th></tr></thead>
+      <tbody>
+      {% for n in notifications %}
+        <tr>
+          <td>{{ n.created_at }}</td>
+          <td>{{ n.channel }}</td>
+          <td>{{ n.severity }}</td>
+          <td>{{ n.status }}</td>
+          <td>{{ n.title }}</td>
+          <td>{{ n.error or '' }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="muted">No notifications yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+async function testAlerts() {
+  const res = await fetch('/api/alerts/test', {method:'POST'});
+  const data = await res.json();
+  alert('Test result: ' + JSON.stringify(data.results || data));
+  location.reload();
+}
+</script>
+{% endblock %}

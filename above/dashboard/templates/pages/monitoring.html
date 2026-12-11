@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="grid-2">
+  <div class="panel">
+    <div class="panel-header">
+      <h2>Live Traffic (WebSocket)</h2>
+      <span class="muted" id="wsStatus">Connecting...</span>
+    </div>
+    <canvas id="liveChart" height="220"></canvas>
+    <p class="muted small">Live chart updates via WebSocket when monitoring is active. In demo/PCAP mode, shows current session distribution.</p>
+  </div>
+  <div class="panel">
+    <div class="panel-header">
+      <h2>Current Status</h2>
+    </div>
+    <div class="kv-grid">
+      <div class="kv"><div class="k">Status</div><div class="v" id="liveStatus">{{ summary.status }}</div></div>
+      <div class="kv"><div class="k">Packets</div><div class="v" id="livePackets">{{ summary.packets }}</div></div>
+      <div class="kv"><div class="k">Devices</div><div class="v" id="liveDevices">{{ summary.devices }}</div></div>
+      <div class="kv"><div class="k">Findings</div><div class="v" id="liveFindings">{{ summary.findings }}</div></div>
+      <div class="kv"><div class="k">Bytes</div><div class="v" id="liveBytes">{{ summary.bytes }}</div></div>
+      <div class="kv"><div class="k">Protocols</div><div class="v" id="liveProtocols">{{ summary.protocols }}</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-header">
+    <h2>Recent Findings</h2>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table" id="liveFindingsTable">
+      <thead><tr><th>Severity</th><th>Rule</th><th>Title</th><th>Segment</th></tr></thead>
+      <tbody>
+        {% for f in report.findings[-15:]|reverse %}
+        <tr>
+          <td><span class="badge sev-{{ f.severity|lower }}">{{ f.severity }}</span></td>
+          <td>{{ f.rule_id or f.rule }}</td>
+          <td>{{ f.title }}</td>
+          <td>{{ f.affected_segment or '' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="muted">No findings yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const reportData = {{ report | tojson }};
+  renderProtocolChart('liveChart', reportData.protocols || {});
+  startLiveMonitor();
+</script>
+{% endblock %}

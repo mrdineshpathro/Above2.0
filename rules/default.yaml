@@ -1,0 +1,481 @@
+version: 1
+rules:
+- id: arp-conflict
+  name: ARP IP/MAC Conflict
+  description: Detects when multiple MAC addresses claim the same IPv4 address in
+    the observed segment.
+  enabled: true
+  protocol: ARP
+  severity: medium
+  confidence: medium
+  threshold: 1
+  window_seconds: 300
+  network_segment: null
+  approved_devices: []
+  approved_ips: []
+  approved_macs: []
+  alert_cooldown_seconds: 120
+  remediation: Check DHCP leases, static IP assignments, and switch port records for
+    the affected address. Confirm whether the change is an authorized failover or
+    device replacement.
+  false_positive_guidance: Legitimate VRRP/HSRP failover, DHCP reassignment, or device
+    replacement can trigger this observation. Use segment/VLAN context and trusted
+    device records.
+  tags: []
+  category: address-conflict
+  metadata: {}
+- id: duplicate-ip
+  name: Duplicate IP Assignment Indicator
+  description: Detects repeated ARP conflicts suggesting duplicate IPv4 assignment
+    on the same segment.
+  enabled: true
+  protocol: ARP
+  severity: high
+  confidence: medium
+  threshold: 2
+  window_seconds: 600
+  network_segment: null
+  approved_devices: []
+  approved_ips: []
+  approved_macs: []
+  alert_cooldown_seconds: 120
+  remediation: Identify both MAC owners, validate DHCP/static config, and isolate
+    the conflicting host if unauthorized.
+  false_positive_guidance: Rapid legitimate failover can appear similar; verify timing
+    and authorized redundancy behavior.
+  tags: []
+  category: address-conflict
+  metadata: {}
+- id: unauthorized-dhcp-server
+  name: Unauthorized DHCP Server Observation
+  description: Detects DHCP server responses from sources not in the configured trusted
+    DHCP server baseline.
+  enabled: true
+  protocol: DHCP
+  severity: high
+  confidence: medium
+  threshold: 1
+  window_seconds: 300
+  network_segment: null
+  approved_devices: []
+  approved_ips: []
+  approved_macs: []
+  alert_cooldown_seconds: 120
+  remediation: Verify the DHCP server is authorized. If not, locate the source port
+    and block rogue DHCP service. Enable DHCP snooping where supported.
+  false_positive_guidance: Redundant authorized DHCP servers are normal. Add approved
+    DHCP servers to trusted baseline/profile.
+  tags: []
+  category: rogue-service
+  metadata: {}
+- id: multiple-dhcp-servers
+  name: Multiple DHCP Servers Observed
+  description: Detects multiple DHCP servers responding in the same observed context.
+  enabled: true
+  protocol: DHCP
+  severity: low
+  confidence: low
+  threshold: 2
+  window_seconds: 600
+  network_segment: null
+  approved_devices: []
+  approved_ips: []
+  approved_macs: []
+  alert_cooldown_seconds: 300
+  remediation: Confirm all observed DHCP servers are authorized for this segment/VLAN.
+    Use DHCP snooping and trusted server baselines.
+  false_positive_guidance: Enterprise networks may legitimately use redundant DHCP
+    servers. This is an observation, not proof of compromise.
+  tags: []
+  category: rogue-service
+  metadata: {}
+- id: dns-anomaly
+  name: DNS Metadata Anomaly
+  description: Detects suspicious DNS query metadata patterns (very long names, high-entropy
+    labels, unusual volume).
+  enabled: true
+  protocol: DNS
+  severity: medium
+  confidence: low
+  threshold: 5
+  window_seconds: 120
+  network_segment: null
+  approved_devices: []
+  approved_ips: []
+  approved_macs: []
+  alert_cooldown_seconds: 120
+  remediation: Review DNS logs and the source host. Validate whether the queried domains
+    are legitimate. Investigate for tunneling or DGA-like behavior only with corroborating
+    evidence.
+  false_positive_guidance: CDNs, security tools, and legitimate long domain names
+    can trigger this rule. Treat as a lead.
+  tags: []
+  category: dns-anomaly
+  metadata: {}
+- id: network-flood
+  name: Network Flood Indicator
+  description: Detects unusually high packet rates from a source or for a protocol
+    within a short window.
+  enabled: true
+  protocol: any
+  severity: medium
+  confidence: low
+  threshold: 500
+  window_seconds: 10
+  network_segment: null
+  approved_devices: []
+  approved_ips: []
+  approved_macs: []
+  alert_cooldown_seconds: 60
+  remediation: Identify the source and protocol. Check whether it is expected (backup,
+    scan approved by policy, multicast storm). Apply rate limiting or port isolation
+    if malicious.
+  false_positive_guidance: Backups, software updates, and legitimate broadcast/multicast
+    traffic can produce bursts.
+  tags: []
+  category: traffic-anomaly
+  metadata: {}
+- id: unexpected-ipv6-router
+  name: Unexpected IPv6 Router Advertisement
+  description: Detects IPv6 Router Advertisement sources not present in the trusted
+    router baseline.
+  enabled: true
+  protocol: ICMPv6
+  severity: high
+  confidence: medium
+  threshold: 1
+  window_seconds: 300
+  network_segment: null
+  approved_devices: []
+  approved_ips: []
+  approved_macs: []
+  alert_cooldown_seconds: 120
+  remediation: Validate RA source against network design. If unauthorized, investigate
+    for rogue IPv6 router advertisement and enable RA Guard where possible.
+  false_positive_guidance: Legitimate redundant routers may advertise. Add approved
+    router IPs/MACs to baseline.
+  tags: []
+  category: rogue-service
+  metadata: {}
+- id: multiple-ipv6-routers
+  name: Multiple IPv6 Router Advertisers Observed
+  description: Detects multiple IPv6 router advertisers in the same observed context.
+  enabled: true
+  protocol: ICMPv6
+  severity: low
+  confidence: low
+  threshold: 2
+  window_seconds: 600
+  network_segment: null
+  approved_devices: []
+  approved_ips: []
+  approved_macs: []
+  alert_cooldown_seconds: 300
+  remediation: Verify router advertisements against the network design. Confirm each
+    router is authorized for the segment.
+  false_positive_guidance: Redundant routers are common. This observation alone is
+    not evidence of compromise.
+  tags: []
+  category: routing-observation
+  metadata: {}
+- id: unknown-device
+  name: Unknown Device Observed
+  description: Alerts when a previously unseen device appears and is not in the trusted
+    inventory baseline.
+  enabled: true
+  protocol: any
+  severity: low
+  confidence: high
+  threshold: 1
+  window_seconds: 3600
+  network_segment: null
+  approved_devices: []
+  approved_ips: []
+  approved_macs: []
+  alert_cooldown_seconds: 3600
+  remediation: Identify the device by MAC/vendor/hostname/port context. Add to trusted
+    inventory if authorized, or investigate further.
+  false_positive_guidance: New legitimate devices, guest devices, and transient virtual
+    interfaces can appear.
+  tags: []
+  category: asset-observation
+  metadata: {}
+- id: unexpected-vlan
+  name: Unexpected VLAN Activity
+  description: Detects VLAN IDs not present in the configured expected VLAN set.
+  enabled: true
+  protocol: VLAN
+  severity: medium
+  confidence: medium
+  threshold: 1
+  window_seconds: 300
+  network_segment: null
+  approved_devices: []
+  approved_ips: []
+  approved_macs: []
+  alert_cooldown_seconds: 300
+  remediation: Validate the VLAN ID against network design. Investigate trunk/native
+    VLAN configuration if unexpected.
+  false_positive_guidance: Newly provisioned VLANs or capture points on trunks can
+    reveal expected but unlisted VLANs.
+  tags: []
+  category: network-segmentation
+  metadata: {}
+- id: unencrypted-protocol
+  name: Unencrypted Protocol Usage
+  description: Warns when cleartext/legacy management protocols are observed (metadata
+    only; no credential extraction).
+  enabled: true
+  protocol: any
+  severity: low
+  confidence: high
+  threshold: 1
+  window_seconds: 300
+  network_segment: null
+  approved_devices: []
+  approved_ips: []
+  approved_macs: []
+  alert_cooldown_seconds: 600
+  remediation: Prefer encrypted alternatives (SNMPv3, SSH, HTTPS, secure management
+    protocols). Restrict legacy protocols to trusted management segments.
+  false_positive_guidance: Some legacy or OT environments require these protocols;
+    document compensating controls.
+  tags: []
+  category: hygiene
+  metadata: {}
+- id: traffic-anomaly
+  name: Statistical Traffic Anomaly
+  description: Detects traffic volume/rate deviations from the observed baseline for
+    a session.
+  enabled: true
+  protocol: any
+  severity: low
+  confidence: low
+  threshold: 3
+  window_seconds: 60
+  network_segment: null
+  approved_devices: []
+  approved_ips: []
+  approved_macs: []
+  alert_cooldown_seconds: 120
+  remediation: Review traffic composition and source hosts. Correlate with change
+    windows or known events before escalating.
+  false_positive_guidance: Benign bursts and scheduled jobs can cause statistical
+    deviations.
+  tags: []
+  category: traffic-anomaly
+  metadata: {}
+- id: cdp-exposure
+  name: CDP Configuration Exposure
+  description: Observes CDP frames that disclose infrastructure metadata; flags unexpected
+    or overly exposed CDP usage.
+  enabled: true
+  protocol: CDP
+  severity: low
+  confidence: high
+  threshold: 1
+  window_seconds: 300
+  network_segment: null
+  approved_devices: []
+  approved_ips: []
+  approved_macs: []
+  alert_cooldown_seconds: 600
+  remediation: Disable CDP on untrusted/access ports where not required. Restrict
+    to management segments and document exceptions (e.g. VoIP).
+  false_positive_guidance: CDP may be intentionally enabled for operations or VoIP;
+    verify port role.
+  tags: []
+  category: information-exposure
+  metadata: {}
+- id: lldp-exposure
+  name: LLDP Configuration Exposure
+  description: Observes LLDP frames that disclose infrastructure metadata.
+  enabled: true
+  protocol: LLDP
+  severity: low
+  confidence: high
+  threshold: 1
+  window_seconds: 300
+  network_segment: null
+  approved_devices: []
+  approved_ips: []
+  approved_macs: []
+  alert_cooldown_seconds: 600
+  remediation: Disable LLDP on untrusted ports where not required. Limit LLDP-MED
+    to VoIP segments as needed.
+  false_positive_guidance: LLDP is often legitimate for network management and VoIP.
+  tags: []
+  category: information-exposure
+  metadata: {}
+- id: stp-topology-change
+  name: STP Topology Change Observation
+  description: Detects STP topology changes/root bridge changes that may indicate
+    instability or misconfiguration.
+  enabled: true
+  protocol: STP
+  severity: medium
+  confidence: medium
+  threshold: 2
+  window_seconds: 120
+  network_segment: null
+  approved_devices: []
+  approved_ips: []
+  approved_macs: []
+  alert_cooldown_seconds: 120
+  remediation: Check switch logs for topology change notifications, new links, or
+    rogue switches. Enable BPDU Guard/Root Guard where appropriate.
+  false_positive_guidance: Normal link up/down events and maintenance can cause topology
+    changes.
+  tags: []
+  category: topology-change
+  metadata: {}
+- id: hsrp-observation
+  name: HSRP Redundancy Observation
+  description: Observes HSRP state/priority patterns that may indicate misconfiguration
+    or unexpected failover.
+  enabled: true
+  protocol: HSRP
+  severity: medium
+  confidence: low
+  threshold: 1
+  window_seconds: 300
+  network_segment: null
+  approved_devices: []
+  approved_ips: []
+  approved_macs: []
+  alert_cooldown_seconds: 300
+  remediation: Verify HSRP group members, priorities, and authentication configuration.
+    Ensure only authorized routers participate.
+  false_positive_guidance: Normal failover during maintenance can produce HSRP state
+    changes.
+  tags: []
+  category: redundancy-observation
+  metadata: {}
+- id: vrrp-observation
+  name: VRRP Redundancy Observation
+  description: Observes VRRP announcements with unexpected parameters or multiple
+    masters in context.
+  enabled: true
+  protocol: VRRP
+  severity: medium
+  confidence: low
+  threshold: 1
+  window_seconds: 300
+  network_segment: null
+  approved_devices: []
+  approved_ips: []
+  approved_macs: []
+  alert_cooldown_seconds: 300
+  remediation: Verify VRRP group membership, priorities, and authentication. Investigate
+    unexpected masters.
+  false_positive_guidance: Legitimate failover can briefly show multiple masters.
+  tags: []
+  category: redundancy-observation
+  metadata: {}
+- id: ospf-anomaly
+  name: OSPF Configuration Anomaly
+  description: Observes OSPF metadata that may indicate misconfiguration (unexpected
+    auth state/area changes).
+  enabled: true
+  protocol: OSPF
+  severity: medium
+  confidence: low
+  threshold: 1
+  window_seconds: 300
+  network_segment: null
+  approved_devices: []
+  approved_ips: []
+  approved_macs: []
+  alert_cooldown_seconds: 300
+  remediation: Validate OSPF neighbor, area, and authentication settings against network
+    design. Do not expose OSPF on untrusted segments.
+  false_positive_guidance: Planned routing changes and new neighbors can appear during
+    maintenance.
+  tags: []
+  category: routing-observation
+  metadata: {}
+- id: bgp-event
+  name: BGP Session Event
+  description: Observes BGP session activity; flags unexpected peers or repeated session
+    events.
+  enabled: true
+  protocol: BGP
+  severity: medium
+  confidence: low
+  threshold: 1
+  window_seconds: 300
+  network_segment: null
+  approved_devices: []
+  approved_ips: []
+  approved_macs: []
+  alert_cooldown_seconds: 300
+  remediation: Validate BGP peer identity and AS numbers against expected configuration.
+    Confirm session resets are planned.
+  false_positive_guidance: BGP session resets can occur during maintenance or upstream
+    changes.
+  tags: []
+  category: routing-observation
+  metadata: {}
+- id: snmp-insecure-version
+  name: Insecure SNMP Version Observed
+  description: Observes SNMPv1/v2c usage (cleartext community-based security model).
+  enabled: true
+  protocol: SNMP
+  severity: medium
+  confidence: high
+  threshold: 1
+  window_seconds: 300
+  network_segment: null
+  approved_devices: []
+  approved_ips: []
+  approved_macs: []
+  alert_cooldown_seconds: 600
+  remediation: Migrate to SNMPv3 with authentication and privacy. Restrict SNMP access
+    to management networks and authorized hosts.
+  false_positive_guidance: Legacy devices may only support SNMPv1/v2c; document compensating
+    controls.
+  tags: []
+  category: hygiene
+  metadata: {}
+- id: modbus-activity
+  name: Modbus Protocol Activity
+  description: Observes Modbus/TCP activity which may indicate OT/ICS traffic exposure.
+  enabled: true
+  protocol: Modbus
+  severity: medium
+  confidence: high
+  threshold: 1
+  window_seconds: 300
+  network_segment: null
+  approved_devices: []
+  approved_ips: []
+  approved_macs: []
+  alert_cooldown_seconds: 300
+  remediation: Ensure Modbus traffic is limited to authorized OT segments and monitoring
+    systems. Use segmentation and access controls.
+  false_positive_guidance: Authorized ICS monitoring and operations will generate
+    Modbus traffic.
+  tags: []
+  category: ot-observation
+  metadata: {}
+- id: unexpected-gateway
+  name: Unexpected Network Gateway Indicator
+  description: Detects gateway-like behavior (ARP replies/RA/DHCP options context)
+    from unexpected sources.
+  enabled: true
+  protocol: any
+  severity: high
+  confidence: low
+  threshold: 1
+  window_seconds: 300
+  network_segment: null
+  approved_devices: []
+  approved_ips: []
+  approved_macs: []
+  alert_cooldown_seconds: 120
+  remediation: Validate the gateway source against approved network design. Investigate
+    ARP spoofing or rogue gateway indicators with corroborating evidence.
+  false_positive_guidance: Legitimate gateway failover or proxy ARP can appear similar.
+  tags: []
+  category: rogue-service
+  metadata: {}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel">
+  <div class="panel-header"><h2>Documentation</h2></div>
+  <div class="prose">
+    <h3>Quick Start</h3>
+    <pre class="code-block"># Analyze a PCAP (offline, no root required)
+above analyze --input capture.pcap --report report.json
+
+# Run live monitoring (requires capture privileges)
+sudo above monitor --interface eth0 --duration 60 --report report.json
+
+# Terminal dashboard
+above dashboard --demo
+above dashboard --input capture.pcap
+
+# Web dashboard (localhost only by default)
+above dashboard --web --demo
+above dashboard --web --input capture.pcap</pre>
+
+    <h3>Privacy & Authorization</h3>
+    <p>ABOVE 3.0 is for authorized defensive monitoring only. It does not extract credentials or raw payload content. Reports contain network metadata and should be stored securely with appropriate retention controls.</p>
+
+    <h3>AI Assistant</h3>
+    <p>Local Ollama integration is optional. When enabled, ABOVE sends sanitized metadata/findings to the configured local Ollama endpoint. Network-derived strings are treated as untrusted data. The application works fully without AI.</p>
+
+    <h3>Web Dashboard Security</h3>
+    <p>The web dashboard binds to 127.0.0.1 by default. Non-localhost binding requires explicit configuration (<code>dashboard.allow_remote: true</code>). Use authentication when exposing beyond localhost.</p>
+
+    <h3>Project Links</h3>
+    <ul class="simple-list">
+      <li><a href="https://github.com/mrdineshpathro/Above2.0" target="_blank" rel="noopener noreferrer">Repository</a></li>
+      <li><a href="https://github.com/mrdineshpathro" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+      <li><a href="https://www.instagram.com/mr_dineshpatro" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+      <li><a href="https://buymeacoffee.com/mrdineshpathro" target="_blank" rel="noopener noreferrer">Support</a></li>
+    </ul>
+  </div>
+</div>
+{% endblock %}

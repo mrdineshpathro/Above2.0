@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel">
+  <div class="panel-header"><h2>VLAN Overview</h2></div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>VLAN ID</th><th>Packets Observed</th></tr></thead>
+      <tbody>
+      {% for vlan, count in vlans.items() %}
+        <tr><td>{{ vlan }}</td><td>{{ count }}</td></tr>
+      {% else %}
+        <tr><td colspan="2" class="muted">No VLAN tags observed.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-header"><h2>Devices by VLAN</h2></div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>MAC</th><th>Vendor</th><th>Type</th><th>VLANs</th><th>IPs</th></tr></thead>
+      <tbody>
+      {% for d in devices %}
+        {% if d.vlans %}
+        <tr>
+          <td><code>{{ d.mac }}</code></td>
+          <td>{{ d.vendor }}</td>
+          <td>{{ d.device_type or 'unknown' }}</td>
+          <td>{{ (d.vlans or []) | join(', ') }}</td>
+          <td>{{ (d.ips or []) | join(', ') }}</td>
+        </tr>
+        {% endif %}
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
