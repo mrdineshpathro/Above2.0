@@ -2,13 +2,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from scapy.all import Ether, IP, UDP, TCP, SNMP
+from scapy.all import IP, SNMP, TCP, UDP, Ether
 from scapy.contrib.modbus import ModbusADURequest
 
 from above.core.processor import PacketProcessor
 from above.detection.engine import DetectionEngine
 from above.detection.rules import get_default_rule_definitions
-from above.reporting.csv_report import _safe_cell
 from above.reporting.manager import generate_report
 
 

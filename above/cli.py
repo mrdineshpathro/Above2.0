@@ -8,19 +8,18 @@ Supports both:
 from __future__ import annotations
 
 import json
-import os
 import sys
+from datetime import UTC
 from pathlib import Path
 from typing import Optional
 
 import typer
 from rich.console import Console
-from rich.panel import Panel
 from rich.table import Table
 from rich.text import Text
 
 from above import __version__
-from above.core.logger import setup_logging, get_logger
+from above.core.logger import get_logger
 
 console = Console()
 err_console = Console(stderr=True)
@@ -53,7 +52,7 @@ def show_banner(*, interactive: bool = True) -> None:
     console.print(f"[dim]Version:[/dim] {__version__}")
     console.print("[dim]Author:[/dim] Dinesh Pathro (mrdineshpathro)")
     console.print("[dim]Original author:[/dim] Mahama Bazarov (Caster)")
-    console.print(f"[dim]Repository:[/dim] https://github.com/mrdineshpathro/Above2.0")
+    console.print("[dim]Repository:[/dim] https://github.com/mrdineshpathro/Above2.0")
     console.print()
     console.print("[bold]Project links[/bold]")
     for name, url in PROJECT_LINKS.items():
@@ -75,7 +74,7 @@ def _version_callback(value: bool) -> None:
 
 
 def _load_config_or_exit(config_path: Optional[str] = None, profile: Optional[str] = None):
-    from above.core.config import load_config, ConfigurationError
+    from above.core.config import ConfigurationError, load_config
 
     try:
         return load_config(config_path, profile=profile)
@@ -241,7 +240,7 @@ def _run_legacy_mode(
         )
     except KeyboardInterrupt:
         err_console.print("\n[!] Interrupted.")
-        raise typer.Exit(code=130)
+        raise typer.Exit(code=130) from None
     if rc:
         raise typer.Exit(code=rc)
 
@@ -503,11 +502,11 @@ def report_cmd(
         session = sessions[0]
         findings = db.list_findings(session_id=session["id"], limit=10000)
         devices = db.list_devices(limit=10000)
-        from datetime import datetime as _dt, timezone as _tz
+        from datetime import datetime as _dt
         payload = {
             "schema_version": 2,
             "above_version": __version__,
-            "generated_at": _dt.now(_tz.utc).isoformat(),
+            "generated_at": _dt.now(UTC).isoformat(),
             "session": session,
             "packets": session.get("total_packets", 0),
             "first_seen": session.get("started_at"),

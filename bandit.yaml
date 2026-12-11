@@ -1,0 +1,11 @@
+# Bandit configuration for ABOVE
+exclude_dirs:
+  - tests
+  - .venv
+  - venv
+  - above/above_oui_dict.py
+
+# B608 (hardcoded_sql_expressions) is a false positive on the HTML report
+# template (f-string HTML, not SQL). The HTML output is escaped via _e().
+skips:
+  - B608

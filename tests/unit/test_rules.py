@@ -4,13 +4,13 @@ from pathlib import Path
 
 import pytest
 
+from above.core.exceptions import RuleError
 from above.detection.rules import (
     get_default_rule_definitions,
     load_rules_file,
     load_rules_from_dir,
     merge_rules,
 )
-from above.core.exceptions import RuleError
 
 
 def test_default_rules_present():

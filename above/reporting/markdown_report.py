@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -17,7 +17,7 @@ def write_markdown_report(report: dict[str, Any], path: str | Path) -> None:
     p.parent.mkdir(parents=True, exist_ok=True)
 
     session = report.get("session", {})
-    generated_at = report.get("generated_at") or datetime.now(timezone.utc).isoformat()
+    generated_at = report.get("generated_at") or datetime.now(UTC).isoformat()
     findings = report.get("findings", [])
     devices = report.get("devices", [])
 
@@ -94,7 +94,6 @@ def write_markdown_report(report: dict[str, Any], path: str | Path) -> None:
         lines.append("| MAC | Vendor | IPs | Type | Trusted | Risk | Packets | First Seen | Last Seen |")
         lines.append("|---|---|---|---|---:|---:|---:|---|---|")
         for d in devices:
-            names = d.get("names") or d.get("hostnames") or []
             ip_list = d.get("ips", [])
             ip_text = ", ".join(ip_list[:3])
             if len(ip_list) > 3:

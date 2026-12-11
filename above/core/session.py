@@ -5,23 +5,34 @@ Ties together capture, processing, detection, inventory, storage, and alerts.
 
 from __future__ import annotations
 
-import json
 import threading
 import time
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import datetime
 from pathlib import Path
-from typing import Any, Callable, Optional
+from typing import Any, Optional
 
 from above import __version__
-from above.core.capture import CaptureController, CaptureStats, iter_pcap_packets, sniff_live, validate_pcap_path
+from above.core.capture import (
+    CaptureController,
+    CaptureStats,
+    iter_pcap_packets,
+    sniff_live,
+    validate_pcap_path,
+)
 from above.core.config import AboveConfig, load_config
 from above.core.events import Finding, PacketMeta, SessionSummary, utc_now_iso
 from above.core.logger import get_logger
 from above.core.processor import PacketProcessor
 from above.detection.engine import DetectionEngine
-from above.detection.rules import RuleDefinition, get_default_rule_definitions, load_rules_from_dir, merge_rules
+from above.detection.rules import (
+    RuleDefinition,
+    get_default_rule_definitions,
+    load_rules_from_dir,
+    merge_rules,
+)
 from above.inventory.devices import DeviceInventory
 from above.inventory.vendors import VendorLookup
 
@@ -323,7 +334,7 @@ class AnalysisSession:
         findings = self.detection.findings
         self.summary.total_findings = len(findings)
         sev = Counter(f.severity for f in findings)
-        self.summary.findings_by_severity = dict(sev)
+        self.summary.findings_by_severity = {str(k): int(v) for k, v in sev.items()}
         self.summary.protocol_counts = dict(self.stats.protocols)
         self.summary.vlan_counts = dict(self.stats.vlans)
         # Duration

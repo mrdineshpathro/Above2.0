@@ -12,15 +12,14 @@ Design constraints:
 
 from __future__ import annotations
 
-from collections import Counter, defaultdict, deque
-from dataclasses import dataclass, field
-from datetime import datetime, timezone
-from typing import Any, Deque, Optional
+from collections import defaultdict, deque
+from dataclasses import dataclass
+from typing import Any, Optional
 
 from above.core.events import Finding, PacketMeta
 from above.core.logger import get_logger
 from above.detection.rules import RuleDefinition, get_default_rule_definitions, merge_rules
-from above.detection.severity import normalize_severity
+from above.detection.severity import normalize_confidence, normalize_severity
 
 logger = get_logger("detection.engine")
 
@@ -39,7 +38,7 @@ def _segment_key(meta: PacketMeta) -> str:
 def _ip_is_global(ip: Optional[str]) -> bool:
     if not ip:
         return False
-    return ip not in {"0.0.0.0", "::", "255.255.255.255"}
+    return ip not in {"0.0.0.0", "::", "255.255.255.255"}  # nosec B104 - IP comparison, not socket bind
 
 
 def _mac_is_real(mac: Optional[str]) -> bool:
@@ -95,11 +94,11 @@ class DetectionEngine:
         self._dhcp_servers: dict[str, set[str]] = defaultdict(set)  # segment -> server IPs
         self._ipv6_routers: dict[str, set[str]] = defaultdict(set)  # segment -> router IPs
         self._stp_roots: dict[str, str] = {}  # segment -> root id/mac
-        self._stp_root_changes: dict[str, Deque[float]] = defaultdict(lambda: deque(maxlen=200))
-        self._dns_queries: dict[str, Deque[float]] = defaultdict(lambda: deque(maxlen=2000))  # src_ip -> timestamps
-        self._dns_suspicious: dict[str, Deque[float]] = defaultdict(lambda: deque(maxlen=500))
-        self._packet_rate: dict[str, Deque[float]] = defaultdict(lambda: deque(maxlen=10000))  # src key -> timestamps
-        self._protocol_rate: dict[str, Deque[float]] = defaultdict(lambda: deque(maxlen=10000))
+        self._stp_root_changes: dict[str, deque[float]] = defaultdict(lambda: deque(maxlen=200))
+        self._dns_queries: dict[str, deque[float]] = defaultdict(lambda: deque(maxlen=2000))  # src_ip -> timestamps
+        self._dns_suspicious: dict[str, deque[float]] = defaultdict(lambda: deque(maxlen=500))
+        self._packet_rate: dict[str, deque[float]] = defaultdict(lambda: deque(maxlen=10000))  # src key -> timestamps
+        self._protocol_rate: dict[str, deque[float]] = defaultdict(lambda: deque(maxlen=10000))
         self._seen_devices: set[str] = set()
         self._known_vlans: set[int] = set()
         self._gateway_arp_observations: dict[tuple[str, str], set[str]] = defaultdict(set)  # (segment, ip) -> macs
@@ -212,7 +211,7 @@ class DetectionEngine:
                 title=title,
                 description=description or rule.description,
                 severity=normalize_severity(severity_override or rule.severity),
-                confidence=confidence_override or rule.confidence,
+                confidence=normalize_confidence(confidence_override or rule.confidence),
                 category=rule.category,
                 protocol=rule.protocol,
                 first_seen=ts,

@@ -3,10 +3,9 @@
 from __future__ import annotations
 
 import time
-from datetime import datetime, timezone
 from typing import Any, Optional
 
-from above.core.events import AlertRecord, Finding, utc_now_iso
+from above.core.events import Finding, new_id, utc_now_iso
 from above.core.logger import get_logger
 from above.privacy.redaction import redact_sensitive_text
 
@@ -72,7 +71,7 @@ class AlertManager:
         dedupe_key = f"{channel}:{finding.rule_id}:{finding.affected_segment or 'global'}:{finding.title}"
         if not self._cooldown_ok(dedupe_key, int(channel_cfg.cooldown_seconds)):
             return self._record({
-                "id": AlertRecord().id,
+                "id": new_id("alert"),
                 "finding_id": finding.id,
                 "channel": channel,
                 "severity": finding.severity,
@@ -85,7 +84,7 @@ class AlertManager:
 
         if self._rate_limited():
             return self._record({
-                "id": AlertRecord().id,
+                "id": new_id("alert"),
                 "finding_id": finding.id,
                 "channel": channel,
                 "severity": finding.severity,
@@ -101,7 +100,7 @@ class AlertManager:
             self._send(channel, title=f"[ABOVE] {finding.severity.upper()}: {finding.title}", message=message)
             self._mark_sent(dedupe_key)
             return self._record({
-                "id": AlertRecord().id,
+                "id": new_id("alert"),
                 "finding_id": finding.id,
                 "channel": channel,
                 "severity": finding.severity,
@@ -115,7 +114,7 @@ class AlertManager:
         except Exception as exc:
             logger.warning("Alert delivery failed (%s): %s", channel, exc)
             return self._record({
-                "id": AlertRecord().id,
+                "id": new_id("alert"),
                 "finding_id": finding.id,
                 "channel": channel,
                 "severity": finding.severity,
@@ -137,7 +136,7 @@ class AlertManager:
             try:
                 self._send(ch, title=title, message=message)
                 rec = self._record({
-                    "id": AlertRecord().id,
+                    "id": new_id("alert"),
                     "finding_id": None,
                     "channel": ch,
                     "severity": "low",
@@ -150,7 +149,7 @@ class AlertManager:
                 results.append(rec)
             except Exception as exc:
                 rec = self._record({
-                    "id": AlertRecord().id,
+                    "id": new_id("alert"),
                     "finding_id": None,
                     "channel": ch,
                     "severity": "low",

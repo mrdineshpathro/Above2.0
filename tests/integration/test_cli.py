@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from scapy.all import Ether, ARP, wrpcap
+from scapy.all import ARP, Ether, wrpcap
 
 
 def _run(args: list[str], cwd: str | None = None) -> subprocess.CompletedProcess:

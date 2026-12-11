@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from above.database.storage import Database
 from above.core.events import DeviceRecord, Finding, SessionSummary
+from above.database.storage import Database
 
 
 def test_database_init_and_status(tmp_path: Path):

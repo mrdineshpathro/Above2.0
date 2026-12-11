@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from scapy.all import ARP, Ether, IP, UDP, BOOTP, DHCP, DNS, DNSQR, IPv6, TCP
+from scapy.all import ARP, BOOTP, DHCP, DNS, DNSQR, IP, UDP, Ether, IPv6
+from scapy.contrib.lldp import LLDPDU, LLDPDUPortID, LLDPDUSystemName
 from scapy.layers.inet6 import ICMPv6ND_RA
-from scapy.contrib.lldp import LLDPDU, LLDPDUSystemName, LLDPDUPortID
 
 from above.core.processor import PacketProcessor
 from above.detection.engine import DetectionEngine

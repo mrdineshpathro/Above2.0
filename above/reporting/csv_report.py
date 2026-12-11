@@ -10,7 +10,6 @@ import csv
 from pathlib import Path
 from typing import Any
 
-
 DANGEROUS_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
 
 

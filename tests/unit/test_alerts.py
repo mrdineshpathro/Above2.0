@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from above.core.config import AboveConfig
 from above.alerts.manager import AlertManager
+from above.core.config import AboveConfig
 from above.core.events import Finding
 
 

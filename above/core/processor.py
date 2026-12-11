@@ -6,7 +6,7 @@ It never extracts credentials, passwords, tokens, or raw payload contents.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any, Optional
 
 from above.core.events import PacketMeta
@@ -105,12 +105,11 @@ class PacketProcessor:
 
     def _process(self, packet: Any) -> PacketMeta:
         # Lazy imports so base module import doesn't hard-fail without scapy.
-        from scapy.layers.l2 import ARP, Dot1Q, Dot3, Ether
         from scapy.layers.inet import ICMP, IP, TCP, UDP
-        from scapy.layers.inet6 import IPv6, ICMPv6ND_RA, ICMPv6ND_RS
-        from scapy.packet import Raw
+        from scapy.layers.inet6 import ICMPv6ND_RA, ICMPv6ND_RS, IPv6
+        from scapy.layers.l2 import ARP, Dot1Q, Dot3, Ether
 
-        ts = datetime.fromtimestamp(float(getattr(packet, "time", 0.0)), timezone.utc)
+        ts = datetime.fromtimestamp(float(getattr(packet, "time", 0.0)), UTC)
         length = len(packet) if hasattr(packet, "__len__") else 0
 
         src_mac = None
@@ -304,7 +303,7 @@ class PacketProcessor:
             if packet.haslayer(BOOTP):
                 info["bootp_op"] = _safe_int(packet[BOOTP].op)
                 yiaddr = str(getattr(packet[BOOTP], "yiaddr", ""))
-                if yiaddr and yiaddr != "0.0.0.0":
+                if yiaddr and yiaddr != "0.0.0.0":  # nosec B104 - IP comparison, not socket bind
                     info["dhcp_yiaddr"] = yiaddr
         except Exception:
             logger.debug("DHCP parse error", exc_info=True)

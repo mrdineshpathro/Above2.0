@@ -6,7 +6,7 @@ They must be enabled in configuration before loading.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any
 
 

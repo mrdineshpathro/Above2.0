@@ -39,11 +39,9 @@ def get_mac_vendor(mac_address: str) -> str:
 def get_mac_from_packet(packet, protocol=None):  # noqa: ANN001, ANN201
     """Extract a best-effort source MAC from a packet (legacy helper)."""
     try:
-        from scapy.layers.l2 import Ether, Dot3, CookedLinux
-        from scapy.layers.l2 import STP
-        from scapy.contrib.dtp import DTP
+        from scapy.layers.l2 import STP, CookedLinux, Dot3, Ether
     except Exception:
-        Ether = Dot3 = CookedLinux = STP = DTP = None  # type: ignore
+        Ether = Dot3 = CookedLinux = STP = None  # type: ignore
 
     try:
         if protocol == "STP" and STP is not None and packet.haslayer(STP):
