@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel">
+  <div class="panel-header">
+    <h2>Detection Rules</h2>
+    <span class="muted">YAML-configurable defensive rules</span>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>ID</th><th>Name</th><th>Severity</th><th>Confidence</th><th>Protocol</th><th>Enabled</th><th>Description</th></tr></thead>
+      <tbody>
+      {% for r in rules %}
+        <tr>
+          <td><code>{{ r.id }}</code></td>
+          <td>{{ r.name }}</td>
+          <td><span class="badge sev-{{ r.severity|lower }}">{{ r.severity }}</span></td>
+          <td>{{ r.confidence }}</td>
+          <td>{{ r.protocol }}</td>
+          <td>{{ 'yes' if r.enabled else 'no' }}</td>
+          <td class="muted small">{{ r.description }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

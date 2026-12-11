@@ -1,0 +1,10 @@
+profile: home
+alerts:
+  enabled: false
+database:
+  retention_days: 14
+reporting:
+  default_format: html
+privacy:
+  anonymize_reports: false
+  retention_days: 14

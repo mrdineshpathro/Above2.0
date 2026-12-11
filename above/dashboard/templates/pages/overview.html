@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="grid-2">
+  <div class="panel">
+    <div class="panel-header">
+      <h2>Protocol Distribution</h2>
+      <span class="muted">Observed packet counts</span>
+    </div>
+    <canvas id="protocolChart" height="220"></canvas>
+  </div>
+  <div class="panel">
+    <div class="panel-header">
+      <h2>Severity Breakdown</h2>
+      <span class="muted">Security findings by severity</span>
+    </div>
+    <canvas id="severityChart" height="220"></canvas>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="panel">
+    <div class="panel-header">
+      <h2>Recent Findings</h2>
+      <a class="link" href="/findings">View all</a>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Severity</th><th>Rule</th><th>Title</th><th>Segment</th><th>Count</th></tr></thead>
+        <tbody>
+          {% for f in report.findings[:10] %}
+          <tr>
+            <td><span class="badge sev-{{ f.severity|lower }}">{{ f.severity }}</span></td>
+            <td>{{ f.rule_id or f.rule }}</td>
+            <td>{{ f.title }}</td>
+            <td>{{ f.affected_segment or '' }}</td>
+            <td>{{ f.occurrences }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="muted">No findings recorded.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <h2>Observed Devices</h2>
+      <a class="link" href="/devices">View all</a>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>MAC</th><th>Vendor</th><th>IP</th><th>Type</th><th>Risk</th></tr></thead>
+        <tbody>
+          {% for d in report.devices[:10] %}
+          <tr>
+            <td><code>{{ d.mac }}</code></td>
+            <td>{{ d.vendor }}</td>
+            <td>{{ (d.ips or [])[:1] | join(', ') }}</td>
+            <td>{{ d.device_type or 'unknown' }}</td>
+            <td>{{ d.risk_score or 0 }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="muted">No devices observed.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-header">
+    <h2>Session Summary</h2>
+    <span class="muted">Current/last loaded session</span>
+  </div>
+  <div class="kv-grid">
+    <div class="kv"><div class="k">Session</div><div class="v">{{ report.session.name or report.session.id or 'n/a' }}</div></div>
+    <div class="kv"><div class="k">Source</div><div class="v">{{ report.session.source_path or report.session.interface or report.session.source_type or 'n/a' }}</div></div>
+    <div class="kv"><div class="k">First seen</div><div class="v">{{ report.first_seen or 'n/a' }}</div></div>
+    <div class="kv"><div class="k">Last seen</div><div class="v">{{ report.last_seen or 'n/a' }}</div></div>
+    <div class="kv"><div class="k">Packets</div><div class="v">{{ report.packets }}</div></div>
+    <div class="kv"><div class="k">Bytes</div><div class="v">{{ report.stats.total_bytes if report.stats else 0 }}</div></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const reportData = {{ report | tojson }};
+  window.ABOVE = window.ABOVE || {};
+  window.ABOVE.report = reportData;
+  renderProtocolChart('protocolChart', reportData.protocols || {});
+  renderSeverityChart('severityChart', reportData.findings || []);
+</script>
+{% endblock %}

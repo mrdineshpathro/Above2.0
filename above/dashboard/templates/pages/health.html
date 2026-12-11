@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel">
+  <div class="panel-header"><h2>System Health</h2></div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Check</th><th>Status</th><th>Details</th></tr></thead>
+      <tbody>
+      {% for c in health.checks %}
+        <tr>
+          <td>{{ c.name }}</td>
+          <td>
+            {% if c.status == 'ok' %}<span class="badge sev-low">ok</span>
+            {% elif c.status == 'warn' %}<span class="badge sev-medium">warn</span>
+            {% else %}<span class="badge sev-high">fail</span>{% endif %}
+          </td>
+          <td>{{ c.details }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} — ABOVE 3.0</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">A3</div>
+        <div>
+          <div class="brand-name">ABOVE 3.0</div>
+          <div class="brand-tag">See Beyond the Packets</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <a class="nav-link {% if active == 'overview' %}active{% endif %}" href="/">Overview</a>
+        <a class="nav-link {% if active == 'monitoring' %}active{% endif %}" href="/monitoring">Live Monitoring</a>
+        <a class="nav-link {% if active == 'devices' %}active{% endif %}" href="/devices">Devices</a>
+        <a class="nav-link {% if active == 'findings' %}active{% endif %}" href="/findings">Findings</a>
+        <a class="nav-link {% if active == 'protocols' %}active{% endif %}" href="/protocols">Protocols</a>
+        <a class="nav-link {% if active == 'vlans' %}active{% endif %}" href="/vlans">VLANs</a>
+        <a class="nav-link {% if active == 'topology' %}active{% endif %}" href="/topology">Topology</a>
+        <a class="nav-link {% if active == 'sessions' %}active{% endif %}" href="/sessions">Sessions</a>
+        <a class="nav-link {% if active == 'ai' %}active{% endif %}" href="/ai">AI Assistant</a>
+        <a class="nav-link {% if active == 'reports' %}active{% endif %}" href="/reports">Reports</a>
+        <a class="nav-link {% if active == 'notifications' %}active{% endif %}" href="/notifications">Notifications</a>
+        <a class="nav-link {% if active == 'rules' %}active{% endif %}" href="/rules">Rules</a>
+        <a class="nav-link {% if active == 'plugins' %}active{% endif %}" href="/plugins">Plugins</a>
+        <a class="nav-link {% if active == 'settings' %}active{% endif %}" href="/settings">Settings</a>
+        <a class="nav-link {% if active == 'health' %}active{% endif %}" href="/health">System Health</a>
+        <a class="nav-link {% if active == 'docs' %}active{% endif %}" href="/docs">Docs</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="muted">v{{ version }}</div>
+        <div class="muted small">Authorized use only</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <div class="page-eyebrow">ABOVE 3.0 / {{ title }}</div>
+          <h1 class="page-title">{{ title }}</h1>
+        </div>
+        <div class="topbar-right">
+          <div class="status-pill {% if summary.status == 'completed' %}ok{% elif summary.status == 'running' %}warn{% else %}muted-pill{% endif %}">
+            <span class="dot"></span> {{ summary.status|default('ready') }}
+          </div>
+        </div>
+      </header>
+
+      <section class="cards">
+        <div class="card"><div class="card-label">Packets</div><div class="card-value">{{ summary.packets }}</div></div>
+        <div class="card"><div class="card-label">Devices</div><div class="card-value">{{ summary.devices }}</div></div>
+        <div class="card"><div class="card-label">Findings</div><div class="card-value">{{ summary.findings }}</div></div>
+        <div class="card critical"><div class="card-label">Critical</div><div class="card-value">{{ summary.critical }}</div></div>
+        <div class="card high"><div class="card-label">High</div><div class="card-value">{{ summary.high }}</div></div>
+        <div class="card medium"><div class="card-label">Medium</div><div class="card-value">{{ summary.medium }}</div></div>
+        <div class="card low"><div class="card-label">Low</div><div class="card-value">{{ summary.low }}</div></div>
+        <div class="card"><div class="card-label">VLANs</div><div class="card-value">{{ summary.vlans }}</div></div>
+      </section>
+
+      <section class="content">
+        {% block content %}{% endblock %}
+      </section>
+
+      <footer class="footer">
+        <div>ABOVE 3.0 — Passive network security monitoring for authorized environments.</div>
+        <div class="footer-links">
+          <a href="{{ links.github }}" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="{{ links.instagram }}" target="_blank" rel="noopener noreferrer">Instagram</a>
+          <a href="{{ links.support }}" target="_blank" rel="noopener noreferrer">Support</a>
+        </div>
+      </footer>
+    </main>
+  </div>
+  <script src="/static/js/app.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel">
+  <div class="panel-header">
+    <h2>Device Inventory</h2>
+    <div class="panel-actions">
+      <input type="search" id="tableFilter" class="input" placeholder="Filter devices..." oninput="filterTable('tableFilter','devicesTable')">
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table" id="devicesTable">
+      <thead>
+        <tr>
+          <th>MAC</th><th>Vendor</th><th>IPv4</th><th>IPv6</th><th>Hostnames</th><th>Type</th><th>Trusted</th><th>Risk</th><th>Protocols</th><th>VLANs</th><th>Packets</th><th>Last seen</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in devices %}
+        <tr>
+          <td><code>{{ d.mac }}</code></td>
+          <td>{{ d.vendor }}</td>
+          <td>{{ (d.ips or []) | join(', ') }}</td>
+          <td>{{ (d.ipv6_addresses or [])[:2] | join(', ') }}</td>
+          <td>{{ (d.names or d.hostnames or []) | join(', ') }}</td>
+          <td>{{ d.device_type or 'unknown' }}</td>
+          <td>{{ 'yes' if d.is_trusted else 'no' }}</td>
+          <td>{{ d.risk_score or 0 }}</td>
+          <td>{{ (d.protocols or []) | join(', ') }}</td>
+          <td>{{ (d.vlans or []) | join(', ') }}</td>
+          <td>{{ d.packets or d.packet_count or 0 }}</td>
+          <td>{{ d.last_seen or '' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="12" class="muted">No devices observed.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

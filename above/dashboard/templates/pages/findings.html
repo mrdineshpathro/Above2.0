@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel">
+  <div class="panel-header">
+    <h2>Security Findings</h2>
+    <div class="panel-actions">
+      <select id="severityFilter" class="input" onchange="filterFindingsTable()">
+        <option value="">All severities</option>
+        <option value="critical">Critical</option>
+        <option value="high">High</option>
+        <option value="medium">Medium</option>
+        <option value="low">Low</option>
+      </select>
+      <input type="search" id="findingsFilter" class="input" placeholder="Filter findings..." oninput="filterFindingsTable()">
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table" id="findingsTable">
+      <thead>
+        <tr><th>Severity</th><th>Rule</th><th>Title</th><th>Segment</th><th>Confidence</th><th>Occurrences</th><th>First seen</th><th>Last seen</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        {% for f in findings %}
+        <tr class="finding-row" data-severity="{{ f.severity|lower }}">
+          <td><span class="badge sev-{{ f.severity|lower }}">{{ f.severity }}</span></td>
+          <td>{{ f.rule_id or f.rule }}</td>
+          <td>
+            <div class="finding-title">{{ f.title }}</div>
+            <div class="muted small">{{ f.description or '' }}</div>
+          </td>
+          <td>{{ f.affected_segment or '' }}</td>
+          <td>{{ f.confidence or '' }}</td>
+          <td>{{ f.occurrences or 1 }}</td>
+          <td>{{ f.first_seen or '' }}</td>
+          <td>{{ f.last_seen or '' }}</td>
+          <td>
+            {% if f.id %}
+            <button class="btn btn-small" onclick="ackFinding('{{ f.id }}', this)">Ack</button>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" class="muted">No findings recorded.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function filterFindingsTable() {
+  const q = (document.getElementById('findingsFilter').value || '').toLowerCase();
+  const sev = (document.getElementById('severityFilter').value || '').toLowerCase();
+  document.querySelectorAll('#findingsTable tbody tr.finding-row').forEach(tr => {
+    const text = tr.innerText.toLowerCase();
+    const rowSev = (tr.dataset.severity || '').toLowerCase();
+    tr.style.display = ((!q || text.includes(q)) && (!sev || rowSev === sev)) ? '' : 'none';
+  });
+}
+async function ackFinding(id, btn) {
+  try {
+    const res = await fetch('/api/findings/' + encodeURIComponent(id) + '/ack', {method:'POST'});
+    if (res.ok) { btn.textContent = 'Acked'; btn.disabled = true; }
+    else { btn.textContent = 'Error'; }
+  } catch (e) { btn.textContent = 'Error'; }
+}
+</script>
+{% endblock %}

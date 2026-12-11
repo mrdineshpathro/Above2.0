@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel">
+  <div class="panel-header">
+    <h2>Generated Reports</h2>
+    <span class="muted">Reports recorded in the local database</span>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>ID</th><th>Session</th><th>Format</th><th>Path</th><th>Created</th></tr></thead>
+      <tbody>
+      {% for r in reports %}
+        <tr>
+          <td><code>{{ r.id }}</code></td>
+          <td>{{ r.session_id or '' }}</td>
+          <td>{{ r.format }}</td>
+          <td>{{ r.path }}</td>
+          <td>{{ r.created_at }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5" class="muted">No reports recorded yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-header"><h2>Generate Reports (CLI)</h2></div>
+  <pre class="code-block">above analyze --input capture.pcap --report out.json --format json
+above report --input out.json --output report.html --format html
+above report --input out.json --output report.pdf --format pdf
+above report --input out.json --output report.md --format markdown
+above report --input out.json --output events.jsonl --format jsonl
+above report --input out.json --output events.log --format syslog</pre>
+</div>
+{% endblock %}
